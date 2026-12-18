@@ -79,7 +79,7 @@
 .xyz-stack-side small { display: flex; gap: .65rem; align-items: center; margin-top: .85rem; color: #9b3e4f; font-size: .68rem; letter-spacing: .14em; }
 .xyz-stack-side small em { color: #806d68; font-style: normal; letter-spacing: .04em; }
 .xyz-stack-frame { position: sticky; top: 9vh; height: 70vh; max-width: 860px; margin: 1.5rem auto 0; }
-.xyz-stack-card { position: absolute; inset: 0; overflow: hidden; border-radius: 1.75rem; background: #fffaf5; box-shadow: 0 24px 60px #552c3522; opacity: 0; transform: translateY(28px) scale(.94); transition: opacity .32s ease, transform .55s cubic-bezier(.2,.75,.2,1); pointer-events: none; }
+.xyz-stack-card { position: absolute; inset: 0; overflow: hidden; border-radius: 1.75rem; background: #fffaf5; box-shadow: 0 24px 60px #552c3522; opacity: 0; transform: translateY(30px) scale(.92); transition: opacity .32s ease, transform .7s cubic-bezier(.2,.75,.2,1); pointer-events: none; }
 .xyz-stack-card:nth-child(2) { transform: translateY(20px) scale(.96) rotate(1deg); }
 .xyz-stack-card:nth-child(3) { transform: translateY(12px) scale(.97) rotate(-1deg); }
 .xyz-stack-card:nth-child(4) { transform: translateY(6px) scale(.985) rotate(.6deg); }
@@ -87,9 +87,10 @@
 .xyz-stack-card:nth-child(6) { transform: translateY(-2px) scale(1) rotate(.2deg); }
 .xyz-stack-card.is-active { opacity: 1; transform: translateY(0) scale(1); }
 .xyz-stack-card img { display: block; width: 100%; aspect-ratio: 1.55; object-fit: cover; }
-.xyz-stack-card div { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.35rem; color: #552c35; }
+.xyz-stack-caption { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 1rem; padding: 1.1rem 1.35rem; color: #552c35; }
 .xyz-stack-card span { font-size: .7rem; letter-spacing: .16em; color: #9b3e4f; }
 .xyz-stack-card h3 { font-family: Georgia, serif; font-size: 1.3rem; font-weight: 400; }
+.xyz-stack-caption p { color: #806d68; font-size: .72rem; letter-spacing: .05em; }
 .xyz-whatsapp { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; display: flex; height: 3.25rem; width: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; background: #552c35; box-shadow: 0 12px 30px #552c3540; transition: transform .2s ease, background .2s ease; }
 .xyz-whatsapp:hover { background: #9b3e4f; transform: scale(1.08); }
 .xyz-whatsapp img { height: 1.45rem; width: 1.45rem; }

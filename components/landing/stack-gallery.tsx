@@ -28,7 +28,7 @@ export function StackGallery() {
   return <div ref={stageRef} className="xyz-stack-stage">
     <div className="xyz-stack-side"><span>Our process</span><strong>Six considered steps, one compact story.</strong><small>{String(active + 1).padStart(2, "0")} / {String(cards.length).padStart(2, "0")} <em>{cards[active][0].split(" · ")[1]}</em></small></div>
     <div className="xyz-stack-frame">
-      {cards.map(([step, title, image], index) => <article key={step} className={`xyz-stack-card ${index === active ? "is-active" : ""}`} style={{ zIndex: cards.length - index }}><img src={image} alt={title} /><div><span>{step}</span><h3>{title}</h3></div></article>)}
+      {cards.map(([step, title, image], index) => <article key={step} className={`xyz-stack-card ${index === active ? "is-active" : ""}`} style={{ zIndex: cards.length - index }}><img src={image} alt={title} /><div className="xyz-stack-caption"><span>{step}</span><h3>{title}</h3><p>Designed with intention.</p></div></article>)}
     </div>
   </div>;
 }
