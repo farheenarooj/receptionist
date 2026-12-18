@@ -45,7 +45,7 @@ export default async function HomePage() {
             <p className="mt-1 text-xs uppercase tracking-[0.18em] text-muted-foreground">Interior design studio</p>
           </div>
           <Button asChild>
-            <Link href="/chat">Talk Over AI <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/chat">Contact Us <ArrowRight className="h-4 w-4" /></Link>
           </Button>
         </header>
 
