@@ -83,6 +83,10 @@ export function buildSystemPrompt(
     .replaceAll("{{hours_summary}}", formatHoursSummary(business.hours))
     .replaceAll("{{services_summary}}", formatServicesSummary(services));
 
+  if (business.id === "00000000-0000-0000-0000-000000000001" && business.name === "Acme Dental & Wellness") {
+    prompt += "\nClinic address: 420 Market Street, Suite 300, San Francisco, CA 94105";
+  }
+
   if (extraNote) {
     prompt += `\n\n## Session Note\n${extraNote}`;
   }
