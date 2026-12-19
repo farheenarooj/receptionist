@@ -7,6 +7,8 @@ import { ChatErrorBoundary } from "@/components/chat/chat-error-boundary";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
+export const instant = false;
+
 export default async function HomePage() {
   let business;
   let services: Awaited<ReturnType<typeof getDefaultBusinessAndServices>>["services"] = [];
