@@ -1,16 +1,20 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Phone, Sparkles } from "lucide-react";
 import { getDefaultBusinessAndServices } from "@/lib/business";
+import { formatHoursSummary } from "@/lib/agent/prompt";
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { ChatErrorBoundary } from "@/components/chat/chat-error-boundary";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { StackGallery } from "@/components/landing/stack-gallery";
 
 export default async function HomePage() {
   let business;
+  let services: Awaited<ReturnType<typeof getDefaultBusinessAndServices>>["services"] = [];
 
   try {
     const data = await getDefaultBusinessAndServices();
     business = data.business;
+    services = data.services;
   } catch {
     business = {
       id: "default",
@@ -34,82 +38,129 @@ export default async function HomePage() {
     };
   }
 
+  const hoursText = formatHoursSummary(business.hours);
+
   return (
-    <div className="min-h-dvh">
-      <main className="min-w-0">
-        <div className="mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 lg:px-12 lg:py-8">
+    <div className="min-h-dvh lg:flex">
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-8 lg:px-12 lg:py-10">
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-4 pb-6">
-          <div>
-            <p className="xyz-wordmark">XYZ</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.18em] text-muted-foreground">Interior design studio</p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div>
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {business.name}
+            </h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              420 Market Street, Suite 300, San Francisco
+            </p>
+            </div>
           </div>
-          <Button asChild>
-            <Link href="/chat">Contact Us <ArrowRight className="h-4 w-4" /></Link>
-          </Button>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/dashboard"
+              className="text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
+            >
+              Staff login
+            </Link>
+            <Button asChild>
+              <a href="#services">Explore care <ArrowRight className="h-4 w-4" /></a>
+            </Button>
+          </div>
         </header>
 
         <Separator />
 
         {/* Intro */}
-        <section className="xyz-hero my-8 overflow-hidden rounded-[2rem] text-white shadow-2xl">
-          <img className="xyz-hero-image" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=85" alt="Warm, refined living room interior" />
-          <div className="xyz-hero-overlay" />
-          <div className="relative z-10 max-w-2xl px-7 py-16 sm:px-12 sm:py-24">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.24em] text-white/75">Spaces with a point of view</p>
-            <h2 className="xyz-hero-title max-w-xl font-serif text-4xl leading-[0.98] sm:text-6xl">Rooms that feel like they were always meant to be there.</h2>
-            <p className="mt-6 max-w-lg text-sm leading-6 text-white/80 sm:text-base">XYZ creates warm, expressive interiors shaped around how you live.</p>
-          </div>
+        <section className="my-8 rounded-[2rem] bg-gradient-to-br from-primary to-sky-400 px-7 py-10 text-primary-foreground shadow-xl shadow-primary/20 sm:px-10">
+          <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-primary-foreground/75">Care, made simple</p>
+          <h2 className="max-w-xl text-3xl font-extrabold leading-tight sm:text-5xl">
+            Feel good about your next visit.
+          </h2>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-primary-foreground/85">
+            Ask Maya anything, find a time, or book your appointment in a few simple messages.
+          </p>
         </section>
 
         <Separator />
 
         {/* Services */}
-        <section id="projects" className="py-12 sm:py-20">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9B3E4F]">Selected work</p>
-          <h2 className="mt-2 font-serif text-3xl text-[#552C35]">A quieter kind of luxury.</h2>
-          <StackGallery />
-        </section>
-
-        <section id="services" className="border-t border-[#dfc9c1] py-14 sm:py-20">
-          <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9B3E4F]">What we do</p>
-              <h2 className="mt-3 max-w-sm font-serif text-4xl leading-tight text-[#552C35]">A considered process from first sketch to final detail.</h2>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {["Full-service interiors", "Residential spaces", "Hospitality concepts", "Styling and sourcing"].map((item, index) => (
-                <div key={item} className="group flex items-center justify-between border-b border-[#dfc9c1] py-4 text-[#552C35]">
-                  <span className="text-sm font-semibold">0{index + 1} / {item}</span>
-                  <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:translate-y-1" />
+        <section id="services" className="py-8">
+          <h2 className="text-2xl font-extrabold">Services</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {services.length === 0 ? (
+              <p className="p-4 text-sm text-muted-foreground">
+                No services configured yet.
+              </p>
+            ) : (
+              services.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex flex-col gap-3 rounded-3xl border bg-card/80 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:justify-between"
+                >
+                  <div>
+                    <p className="font-extrabold">{s.name}</p>
+                    {s.description && (
+                      <p className="text-sm text-muted-foreground">
+                        {s.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-sm text-muted-foreground sm:text-right">
+                    <span>{s.duration_minutes} min</span>
+                    {s.price_text && <span> &middot; {s.price_text}</span>}
+                  </div>
                 </div>
-              ))}
-            </div>
+              ))
+            )}
           </div>
         </section>
 
-        <section className="xyz-statement rounded-[2rem] px-7 py-14 text-[#F7EEE9] sm:px-12 sm:py-20">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E7C4C0]">Our point of view</p>
-          <p className="mt-6 max-w-4xl font-serif text-3xl leading-tight sm:text-5xl">The best rooms do not ask for attention. They make you want to stay.</p>
-        </section>
+        <Separator />
 
-        <section id="contact" className="grid gap-8 border-t border-[#dfc9c1] py-14 sm:py-20 md:grid-cols-[1fr_auto] md:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9B3E4F]">Begin a conversation</p>
-            <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight text-[#552C35] sm:text-6xl">Tell us about the space you are imagining.</h2>
+        {/* Hours & Location */}
+        <section className="grid gap-6 py-8 md:grid-cols-2">
+          <div className="rounded-3xl border bg-card/70 p-5">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <Clock className="h-4 w-4 text-muted-foreground" />
+              Opening hours
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {hoursText}
+            </p>
           </div>
-          <a href="mailto:studio@xyzinterior.com" className="inline-flex items-center gap-3 text-sm font-bold text-[#552C35] underline decoration-[#B98783] underline-offset-8"><Mail className="h-4 w-4" /> studio@xyzinterior.com</a>
+          <div className="rounded-3xl border bg-card/70 p-5">
+            <h2 className="flex items-center gap-2 text-lg font-semibold">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+              Location &amp; contact
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              420 Market Street, Suite 300, San Francisco, CA 94105
+            </p>
+            {business.notify_email && (
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Phone className="h-3.5 w-3.5" />
+                {business.notify_email}
+              </p>
+            )}
+          </div>
         </section>
-
-        <footer className="flex flex-col gap-3 border-t border-[#dfc9c1] py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p className="xyz-wordmark text-base">XYZ</p>
-          <p>Interior design studio · San Francisco · New York</p>
-          <p>© 2026 XYZ</p>
-        </footer>
         </div>
       </main>
 
-      <a href="https://wa.me/?text=Hello%20XYZ%20Studio%2C%20I%27d%20like%20to%20discuss%20an%20interior%20design%20project." target="_blank" rel="noreferrer" aria-label="Contact XYZ on WhatsApp" className="xyz-whatsapp"><img src="https://cdn.simpleicons.org/whatsapp/F7EEE9" alt="" aria-hidden="true" /></a>
+      <ChatErrorBoundary
+        businessName={business.name}
+        notifyEmail={business.notify_email}
+      >
+        <ChatPanel
+          businessName={business.name}
+          assistantName={business.assistant_name}
+          timezone={business.timezone}
+        />
+      </ChatErrorBoundary>
     </div>
   );
 }

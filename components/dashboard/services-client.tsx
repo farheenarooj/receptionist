@@ -192,7 +192,7 @@ export function ServicesClient({ services }: { services: ServiceRow[] }) {
                   {s.buffer_minutes > 0 ? ` (+${s.buffer_minutes}m)` : ""}
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
-                  {s.price_text ?? "Not set"}
+                  {s.price_text ?? "—"}
                 </TableCell>
                 <TableCell className="text-right">
                   <Switch

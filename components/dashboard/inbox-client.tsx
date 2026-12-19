@@ -339,7 +339,7 @@ export function InboxClient({
               <span className="font-medium">Escalation:</span>{" "}
               {thread.escalations[0].reason}
               {thread.escalations[0].summary
-                ? ` | ${thread.escalations[0].summary}`
+                ? ` — ${thread.escalations[0].summary}`
                 : ""}
             </div>
           )}

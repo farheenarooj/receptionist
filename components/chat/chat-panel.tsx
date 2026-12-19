@@ -87,7 +87,7 @@ export function ChatPanel({
 }: ChatPanelProps) {
   const isMobile = useIsMobile();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [desktopCollapsed, setDesktopCollapsed] = React.useState(true);
+  const [desktopCollapsed, setDesktopCollapsed] = React.useState(false);
   const [panelWidth, setPanelWidth] = React.useState(420);
   const [isResizing, setIsResizing] = React.useState(false);
   const [sessionId] = React.useState<string>(() => getOrCreateSessionId());
@@ -95,13 +95,6 @@ export function ChatPanel({
   const [isEscalated, setIsEscalated] = React.useState(false);
   const [staffMessages, setStaffMessages] = React.useState<StaffPolledMessage[]>([]);
   const bottomRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (window.location.hash === "#ai-receptionist") {
-      const timer = window.setTimeout(() => setDesktopCollapsed(false), 0);
-      return () => window.clearTimeout(timer);
-    }
-  }, []);
 
   const transport = React.useMemo(
     () =>
@@ -460,7 +453,7 @@ export function ChatPanel({
 
   if (desktopCollapsed) {
     return (
-      <div id="ai-receptionist" className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-6 right-6 z-40">
         <Button
           size="lg"
           className="rounded-full shadow-sm"
