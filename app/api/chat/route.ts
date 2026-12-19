@@ -7,7 +7,8 @@ import {
 } from "ai";
 import { google } from "@ai-sdk/google";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, hasAdminConfig } from "@/lib/supabase/admin";
+import { demoReply, textReply } from "@/lib/agent/dental-demo";
 import { getDefaultBusinessAndServices } from "@/lib/business";
 import { buildSystemPrompt, PROMPT_VERSION } from "@/lib/agent/prompt";
 import { createReceptionistTools } from "@/lib/agent/tools";
@@ -23,9 +24,9 @@ const ChatRequestSchema = z.object({
 });
 
 function extractTextFromUIMessage(msg: UIMessage): string {
-  if (!msg?.parts) return "";
+  if (!Array.isArray(msg?.parts)) return "";
   return msg.parts
-    .filter((p): p is { type: "text"; text: string } => p.type === "text")
+    .filter((p): p is { type: "text"; text: string } => p?.type === "text" && typeof p.text === "string")
     .map((p) => p.text)
     .join("");
 }
@@ -51,6 +52,10 @@ export async function POST(req: Request) {
   const lastMsg = uiMessages[uiMessages.length - 1];
   const lastUserText = lastMsg?.role === "user" ? extractTextFromUIMessage(lastMsg) : "";
 
+  if (!lastUserText.trim()) {
+    return Response.json({ error: "Please enter a message." }, { status: 400 });
+  }
+
   if (lastUserText.length > 1000) {
     return Response.json(
       { error: "Message exceeds 1,000 character limit." },
@@ -74,8 +79,24 @@ export async function POST(req: Request) {
     );
   }
 
+  if (!hasAdminConfig()) {
+    if (!(await verifyTurnstileToken(turnstileToken, ip))) {
+      return Response.json({ error: "Bot verification failed." }, { status: 403 });
+    }
+    const history = uiMessages.slice(-10)
+      .filter(m => m?.role === "user" || m?.role === "assistant")
+      .map(m => ({ role: m.role as "user" | "assistant", content: extractTextFromUIMessage(m) }))
+      .filter(m => m.content.trim());
+    return demoReply(history);
+  }
+
   const admin = createAdminClient();
-  const { business, services } = await getDefaultBusinessAndServices();
+  const context = await getDefaultBusinessAndServices().catch(() => null);
+  if (!context) {
+    console.error("[chat] Clinic lookup failed. Check Supabase connectivity and business configuration.");
+    return textReply("I can’t reach the clinic right now. Please try again later. No appointment was made.");
+  }
+  const { business, services } = context;
 
   // Upsert conversation by sessionId
   const { data: existingConv } = await admin
@@ -135,11 +156,7 @@ export async function POST(req: Request) {
 
   // Human takeover mode: skip LLM when escalated
   if (conversationStatus === "escalated") {
-    return Response.json({
-      escalated: true,
-      message:
-        "Your message has been sent to our team. A staff member will reply here shortly.",
-    });
+    return textReply("This conversation is with the clinic team.");
   }
 
   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {

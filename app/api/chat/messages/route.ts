@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, hasAdminConfig } from "@/lib/supabase/admin";
 
 const QuerySchema = z.object({
   sessionId: z.string().uuid(),
@@ -18,6 +18,9 @@ export async function GET(req: Request) {
   }
 
   const { sessionId, after } = parsed.data;
+  if (!hasAdminConfig()) {
+    return Response.json({ error: "Staff messaging is unavailable in demo mode." }, { status: 503 });
+  }
   const admin = createAdminClient();
 
   const { data: conv } = await admin

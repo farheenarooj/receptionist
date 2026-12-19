@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Clock, MapPin, Phone, Sparkles } from "lucide-react";
 import { getDefaultBusinessAndServices } from "@/lib/business";
+import { demoBusiness, demoServices } from "@/lib/agent/dental-demo";
+import { hasAdminConfig } from "@/lib/supabase/admin";
 import { formatHoursSummary } from "@/lib/agent/prompt";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { ChatErrorBoundary } from "@/components/chat/chat-error-boundary";
@@ -18,26 +20,8 @@ export default async function HomePage() {
     business = data.business;
     services = data.services;
   } catch {
-    business = {
-      id: "default",
-      name: "Acme Dental & Wellness",
-      timezone: "America/Los_Angeles",
-      assistant_name: "Maya",
-      hours: {
-        mon: [["09:00", "17:00"]] as [string, string][],
-        tue: [["09:00", "17:00"]] as [string, string][],
-        wed: [["09:00", "17:00"]] as [string, string][],
-        thu: [["09:00", "17:00"]] as [string, string][],
-        fri: [["09:00", "16:00"]] as [string, string][],
-        sat: [] as [string, string][],
-        sun: [] as [string, string][],
-      },
-      holidays: [],
-      min_notice_minutes: 120,
-      max_advance_days: 60,
-      google_calendar_id: null,
-      notify_email: "owner@example.com",
-    };
+    business = demoBusiness;
+    if (!hasAdminConfig()) services = demoServices;
   }
 
   const hoursText = formatHoursSummary(business.hours);
@@ -158,6 +142,7 @@ export default async function HomePage() {
         notifyEmail={business.notify_email}
       >
         <ChatPanel
+          mode={business.id !== "default" ? "full" : hasAdminConfig() ? "offline" : process.env.GOOGLE_GENERATIVE_AI_API_KEY ? "demo" : "faq"}
           businessName={business.name}
           assistantName={business.assistant_name}
           timezone={business.timezone}

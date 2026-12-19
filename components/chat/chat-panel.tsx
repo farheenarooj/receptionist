@@ -21,6 +21,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 interface ChatPanelProps {
+  mode?: "full" | "demo" | "faq" | "offline";
   businessName: string;
   assistantName: string;
   timezone: string;
@@ -81,6 +82,7 @@ function extractOfferedSlots(msg: UIMessage): { start: string; end: string }[] {
 }
 
 export function ChatPanel({
+  mode = "full",
   businessName,
   assistantName,
   timezone,
@@ -215,15 +217,15 @@ export function ChatPanel({
               {businessName}
             </h2>
             <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-primary">
-              Online
+              {{ full: "Online", demo: "Demo", faq: "Clinic FAQ", offline: "Offline" }[mode]}
             </span>
           </div>
           <p className="truncate text-[11px] text-muted-foreground">
-            {assistantName} · AI receptionist
+            {mode === "faq" ? "Clinic information" : `${assistantName} · AI receptionist`}
           </p>
         </div>
         <div className="flex items-center gap-1">
-          {!isEscalated && (
+          {mode === "full" && !isEscalated && (
             <Button
               type="button"
               variant="ghost"
@@ -265,15 +267,21 @@ export function ChatPanel({
               Assistant
             </span>
             <div className="max-w-[85%] rounded-3xl rounded-tl-md bg-muted px-4 py-3 text-sm leading-relaxed text-foreground">
-              Hi, I&apos;m {assistantName}, the virtual assistant for {businessName}.
-              I can answer questions, book a visit, or take a message. How can I help?
+              {mode === "full" ? (
+                <>Hi, I&apos;m {assistantName}, the virtual assistant for {businessName}.
+                I can answer questions, book a visit, or take a message. How can I help?</>
+              ) : mode === "offline" ? (
+                "The clinic is temporarily offline. Please try again later."
+              ) : (
+                <>Hi 👋 {mode === "faq" ? "This is the clinic FAQ." : `I'm ${assistantName}, the demo assistant.`} Ask about hours, location or prices. Booking and staff messages are unavailable. Please don’t share personal details.</>
+              )}
             </div>
           </div>
 
           {/* First-turn quick replies */}
           {messages.length === 0 && (
             <div className="flex flex-wrap gap-2">
-              {QUICK_REPLIES.map((chip) => {
+              {QUICK_REPLIES.filter(chip => mode === "full" || chip.icon !== CalendarPlus).map((chip) => {
                 const Icon = chip.icon;
                 return (
                 <Button
@@ -381,8 +389,7 @@ export function ChatPanel({
           {error && (
             <Alert variant="destructive">
               <AlertDescription className="text-xs">
-                Something went wrong on our side. Try again, or leave your
-                details and we&apos;ll get back to you.
+                I couldn’t get a reply. Please try again in a moment.
               </AlertDescription>
             </Alert>
           )}
@@ -398,7 +405,7 @@ export function ChatPanel({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-          placeholder="Ask a question or book a time"
+            placeholder={mode === "full" ? "Ask a question or book a time" : "Ask about the clinic"}
             rows={1}
             maxLength={1000}
             disabled={isBusy}
@@ -416,7 +423,7 @@ export function ChatPanel({
           </Button>
         </div>
         <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-          <span>AI assistant · simple answers</span>
+          <span>{mode === "faq" ? "Clinic FAQ · preset answers" : "AI assistant · simple answers"}</span>
           {input.length > 800 && <span>{input.length}/1000</span>}
         </div>
       </div>
